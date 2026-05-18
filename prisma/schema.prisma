@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  nama_lengkap String
+  nik          String    @unique
+  alamat       String
+  no_hp        String
+  email        String    @unique
+  password     String
+  foto_diri    String?
+  foto_ktp     String?
+  role         String    @default("member") // superadmin, adminkorwil, member
+  status       String    @default("pending") // pending, active, blacklisted
+  subkorwil_id Int?
+  subkorwil    Subkorwil? @relation(fields: [subkorwil_id], references: [id])
+  
+  transactions Transaction[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Korwil {
+  id          Int         @id @default(autoincrement())
+  nama_korwil String
+  deskripsi   String?
+  daerah      String
+  subkorwils  Subkorwil[]
+  events      Event[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Subkorwil {
+  id             Int      @id @default(autoincrement())
+  korwil_id      Int
+  nama_subkorwil String
+  daerah         String
+  korwil         Korwil   @relation(fields: [korwil_id], references: [id])
+  users          User[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Merchandise {
+  id                 Int                 @id @default(autoincrement())
+  nama_barang        String
+  deskripsi          String
+  harga_normal       Decimal
+  harga_member       Decimal
+  stok               Int
+  kategori           String
+  image_url          String?
+  transactionDetails TransactionDetail[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model Transaction {
+  id            Int                 @id @default(autoincrement())
+  user_id       Int
+  total_harga   Decimal
+  status        String              @default("pending") // pending, paid, shipped
+  tanggal       DateTime            @default(now())
+  user          User                @relation(fields: [user_id], references: [id])
+  details       TransactionDetail[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+}
+
+model TransactionDetail {
+  id             Int         @id @default(autoincrement())
+  transaction_id Int
+  merchandise_id Int
+  jumlah         Int
+  harga_satuan   Decimal
+  transaction    Transaction @relation(fields: [transaction_id], references: [id])
+  merchandise    Merchandise @relation(fields: [merchandise_id], references: [id])
+}
+
+model Event {
+  id         Int      @id @default(autoincrement())
+  nama_event String
+  jadwal     DateTime
+  lokasi     String
+  tipe       String   // pusat, korwil
+  korwil_id  Int?
+  korwil     Korwil?  @relation(fields: [korwil_id], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

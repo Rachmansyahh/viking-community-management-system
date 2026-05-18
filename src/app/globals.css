@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  /* Default to dark mode for modern look */
+  --background: #0f172a; /* Slate 900 */
+  --foreground: #f8fafc; /* Slate 50 */
+  
+  --viking-blue: #1b429a;
+  --viking-blue-dark: #0f2761;
+  --viking-blue-light: #446cd9;
+  --viking-silver: #cbd5e1;
+  --viking-black: #020617; /* Slate 950 */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-viking-blue: var(--viking-blue);
+  --color-viking-blue-dark: var(--viking-blue-dark);
+  --color-viking-blue-light: var(--viking-blue-light);
+  --color-viking-silver: var(--viking-silver);
+  --color-viking-black: var(--viking-black);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@keyframes supporter-pulse {
+  0% { transform: scale(1); opacity: 0.1; }
+  50% { transform: scale(1.05); opacity: 0.2; }
+  100% { transform: scale(1); opacity: 0.1; }
+}
+
+.animate-supporter {
+  animation: supporter-pulse 4s ease-in-out infinite;
+}
