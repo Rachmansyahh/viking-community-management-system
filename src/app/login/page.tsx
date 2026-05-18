@@ -5,26 +5,46 @@ import Link from "next/link";
 import Image from "next/image";
 import { Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { findUser, setCurrentUser } from "@/lib/auth";
 
 export default function Login() {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    const emailStr = identifier.toLowerCase();
-    
-    if (emailStr.includes("superadmin")) {
-      localStorage.setItem("userRole", "superadmin");
-      router.push("/dashboard");
-    } else if (emailStr.includes("korwil")) {
-      localStorage.setItem("userRole", "korwil");
-      router.push("/dashboard"); 
-    } else {
-      localStorage.setItem("userRole", "member");
-      router.push("/dashboard/member");
+    setError(null);
+
+    if (!identifier || !password) {
+      setError("Masukkan email/NIK dan password terlebih dahulu.");
+      return;
     }
+
+    const user = findUser(identifier);
+    if (!user) {
+      setError("Akun tidak ditemukan. Gunakan email demo atau daftar terlebih dahulu.");
+      return;
+    }
+
+    if (user.password !== password) {
+      setError("Password salah. Pastikan Anda memasukkan password yang benar.");
+      return;
+    }
+
+    if (user.role === "member" && user.status === "pending") {
+      setError("Akun Anda masih menunggu persetujuan. Silakan tunggu aktivasi dari admin.");
+      return;
+    }
+
+    if (user.status === "blacklist") {
+      setError("Akun ini diblokir. Hubungi admin untuk informasi lebih lanjut.");
+      return;
+    }
+
+    setCurrentUser(user);
+    router.push(user.role === "member" ? "/dashboard/member" : "/dashboard");
   };
 
   return (
@@ -42,56 +62,60 @@ export default function Login() {
           </p>
         </div>
 
-        {/* Demo Accounts Helper */}
         <div className="bg-viking-blue/10 border border-viking-blue/30 p-4 rounded-lg text-sm text-gray-300">
           <p className="font-bold text-viking-blue-light mb-2">Akun Testing (Pilih salah satu):</p>
           <ul className="space-y-1 list-disc pl-4">
-            <li><span className="text-white font-medium">Super Admin:</span> superadmin@viking.com</li>
-            <li><span className="text-white font-medium">Admin Korwil:</span> korwil@viking.com</li>
-            <li><span className="text-white font-medium">Member:</span> member@viking.com</li>
-            <li><span className="text-white font-medium">Guest:</span> (Tidak perlu login, akses menu langsung)</li>
+            <li><span className="text-white font-medium">Super Admin:</span> superadmin@viking.com / superadmin</li>
+            <li><span className="text-white font-medium">Admin Korwil Cicadas:</span> korwil.cicadas@viking.com / cicadas</li>
+            <li><span className="text-white font-medium">Admin Korwil Garut:</span> korwil.garut@viking.com / garut</li>
+            <li><span className="text-white font-medium">Admin Korwil Bogor:</span> korwil.bogor@viking.com / bogor</li>
+            <li><span className="text-white font-medium">Admin Korwil Cimahi:</span> korwil.cimahi@viking.com / cimahi</li>
+            <li><span className="text-white font-medium">Member:</span> member@viking.com / member</li>
           </ul>
-          <p className="mt-2 text-xs text-gray-400 italic">*Password bebas diisi apa saja.</p>
         </div>
-        
+
+        {error ? (
+          <div className="rounded-xl p-4 bg-red-500/10 border border-red-500 text-red-200 text-sm">
+            {error}
+          </div>
+        ) : null}
+
         <form className="mt-8 space-y-6" onSubmit={handleLogin}>
           <div className="space-y-4">
-            {/* Email / NIK */}
             <div>
               <label htmlFor="identifier" className="block text-sm font-medium text-gray-300">Email atau NIK</label>
               <div className="mt-1 relative rounded-md shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <Mail className="h-5 w-5 text-gray-500" />
                 </div>
-                <input 
-                  type="text" 
-                  name="identifier" 
-                  id="identifier" 
+                <input
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  className="bg-gray-800 border border-gray-700 text-white rounded-lg focus:ring-viking-blue focus:border-viking-blue block w-full pl-10 p-2.5 transition-colors" 
-                  placeholder="Email atau NIK terdaftar" 
-                  required 
+                  type="text"
+                  name="identifier"
+                  id="identifier"
+                  className="bg-gray-800 border border-gray-700 text-white rounded-lg focus:ring-viking-blue focus:border-viking-blue block w-full pl-10 p-2.5 transition-colors"
+                  placeholder="Email atau NIK terdaftar"
+                  required
                 />
               </div>
             </div>
 
-            {/* Password */}
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-300">Password</label>
               <div className="mt-1 relative rounded-md shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <Lock className="h-5 w-5 text-gray-500" />
                 </div>
-                <input 
-                  type="password" 
-                  name="password" 
-                  id="password" 
+                <input
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-gray-800 border border-gray-700 text-white rounded-lg focus:ring-viking-blue focus:border-viking-blue block w-full pl-10 p-2.5 transition-colors" 
-                  placeholder="••••••••" 
-                  required 
+                  type="password"
+                  name="password"
+                  id="password"
+                  className="bg-gray-800 border border-gray-700 text-white rounded-lg focus:ring-viking-blue focus:border-viking-blue block w-full pl-10 p-2.5 transition-colors"
+                  placeholder="••••••••"
+                  required
                 />
               </div>
             </div>
@@ -121,7 +145,7 @@ export default function Login() {
             </button>
           </div>
         </form>
-        
+
         <div className="text-center mt-4">
           <p className="text-sm text-gray-400">
             Belum menjadi anggota?{" "}

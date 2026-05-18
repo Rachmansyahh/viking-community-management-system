@@ -1,9 +1,33 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import { Users, CreditCard, ShoppingBag, TrendingUp, AlertTriangle } from "lucide-react";
+import { getCurrentUser } from "@/lib/auth";
 
 export default function AdminDashboard() {
+  const [userName, setUserName] = useState("Administrator");
+  const [roleName, setRoleName] = useState("Super Admin");
+
+  useEffect(() => {
+    const user = getCurrentUser();
+    if (user) {
+      setUserName(user.name);
+      setRoleName(user.role === "member" ? "Member" : user.role === "korwil" ? "Admin Korwil" : "Super Admin");
+    }
+  }, []);
+
   return (
     <div className="space-y-6">
-      {/* Stats Overview */}
+      <div className="glass rounded-2xl border border-gray-800 p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <p className="text-sm text-gray-400">Halo, {userName}</p>
+            <h1 className="text-3xl font-bold text-white">Dashboard {roleName}</h1>
+          </div>
+          <div className="text-sm text-gray-400">Ringkasan data komunitas Viking dan pengelolaan operasional.</div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="glass p-6 rounded-xl border border-gray-800">
           <div className="flex items-center justify-between mb-4">
@@ -71,7 +95,6 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Registrations */}
         <div className="lg:col-span-2 glass rounded-xl border border-gray-800">
           <div className="p-6 border-b border-gray-800 flex items-center justify-between">
             <h3 className="text-lg font-bold text-white">Pendaftaran Terbaru</h3>
@@ -119,7 +142,6 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Quick Actions & System Health */}
         <div className="space-y-6">
           <div className="glass p-6 rounded-xl border border-gray-800">
             <h3 className="text-lg font-bold text-white mb-4">Aksi Cepat</h3>
@@ -137,7 +159,6 @@ export default function AdminDashboard() {
               </button>
             </div>
           </div>
-          
           <div className="glass p-6 rounded-xl border border-gray-800">
             <h3 className="text-lg font-bold text-white mb-4">Status Sistem (Face Recog Mock)</h3>
             <div className="space-y-4">
